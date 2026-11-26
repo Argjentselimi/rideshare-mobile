@@ -1,4 +1,4 @@
-export type StatusiKerkeses = "ne_pritje" | "pranuar";
+export type StatusiKerkeses = "ne_pritje" | "pranuar" | "refuzuar";
 
 export type KerkeseUdhetimi = {
   id: string;

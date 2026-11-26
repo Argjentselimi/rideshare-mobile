@@ -305,6 +305,91 @@ h2 {
   color: #87e5bd;
 }
 
+.request-status.is-rejected {
+  color: #ff9f92;
+}
+
+.secondary-action {
+  margin-top: 8px;
+  background: #5b3942 !important;
+  color: #ffe2e2 !important;
+}
+
+.notification-list {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0;
+}
+
+.notification-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.notification-heading h2 {
+  margin: 0;
+}
+
+.notification-count {
+  color: #70decf;
+  font-weight: 700;
+}
+
+.notification-toast {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #70decf;
+  border-radius: 10px;
+  color: #092027;
+  background: #70decf;
+  font-weight: 700;
+}
+
+.notification-empty {
+  margin: 0;
+  padding: 12px 0;
+  color: #b7c6d9;
+}
+
+.notification-item {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid #42566c;
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
+  background: #172638;
+}
+
+.notification-item.is-unread {
+  border-color: #70decf;
+  background: #1d3540;
+}
+
+.notification-item span {
+  color: #b7c6d9;
+  font-size: .9rem;
+}
+
+.request-detail-card {
+  margin-top: 20px;
+  padding: 22px;
+  border: 1px solid #42566c;
+  border-radius: 16px;
+  background: #172638;
+}
+
+.request-detail-card h1 {
+  margin: 6px 0 12px;
+}
+
+.request-detail-card [role="status"] {
+  color: #87e5bd;
+}
+
 .sync-panel .action {
   display: flex;
   width: 100%;

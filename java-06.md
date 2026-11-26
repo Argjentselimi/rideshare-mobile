@@ -31,7 +31,6 @@
 **Pritja:** Pas rifreskimit online, ID 2 tregon 08:25, burimin server dhe kohën e re të ruajtjes; pastaj ora fillestare rikthehet në Neon dhe aplikacion.
 
 **Rezultati real:** Pas rifreskimit online, karta e ID 2 tregoi 08:25, burimin server dhe kohën e re të ruajtjes. Pastaj ora u rikthye dhe u verifikua si 08:18 në Neon dhe në aplikacion. Baza kishte 08:18 para provës; udhëzuesi përmend 08:15, ndaj vlera fillestare u ruajt dhe mospërputhja u shënua.
-
 ## Verifikime teknike
 
 - npm.cmd run build përfundoi me sukses.

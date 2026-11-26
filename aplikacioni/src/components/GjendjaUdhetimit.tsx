@@ -218,12 +218,13 @@ export default function GjendjaUdhetimit({ udhetimId, udhetimFillestar }: Props)
             </section>
           ) : (
             gjendja.kerkesat.map((kerkesa) => (
-              <article className="request-card" key={kerkesa.id}>
+              <article className="request-card" key={kerkesa.id} id={`kerkesa-${kerkesa.id}`}>
                 <p className="request-label">KËRKESA E {kerkesa.udhetarEmri}</p>
-                <p className={`request-status ${kerkesa.status === "pranuar" ? "is-accepted" : "is-pending"}`}>
-                  {kerkesa.status === "pranuar" ? "U pranua" : "Në pritje"}
+                <p className={`request-status ${kerkesa.status === "pranuar" ? "is-accepted" : kerkesa.status === "refuzuar" ? "is-rejected" : "is-pending"}`}>
+                  {kerkesa.status === "pranuar" ? "U pranua" : kerkesa.status === "refuzuar" ? "U refuzua" : "Në pritje"}
                 </p>
                 {kerkesa.status === "ne_pritje" && (
+                  <>
                   <button
                     className="action"
                     type="button"
@@ -235,17 +236,29 @@ export default function GjendjaUdhetimit({ udhetimId, udhetimFillestar }: Props)
                   >
                     {dukeVepruar ? "Po ruhet…" : vendet < 1 ? "Nuk ka vende" : "Prano kërkesën"}
                   </button>
+                  <button
+                    className="action secondary-action"
+                    type="button"
+                    disabled={veprimiBllokuar}
+                    aria-busy={dukeVepruar}
+                    onClick={() => void kryejVeprimin(
+                      `/api/udhetimet/${encodeURIComponent(udhetimId)}/kerkesa/${encodeURIComponent(kerkesa.id)}/refuzo`,
+                    )}
+                  >
+                    Refuzo kërkesën
+                  </button>
+                  </>
                 )}
               </article>
             ))
           )}
         </div>
       ) : (
-        <section className="passenger-request request-card">
+        <section className="passenger-request request-card" id={kerkesaIme ? `kerkesa-${kerkesaIme.id}` : undefined}>
           <p className="request-label">KËRKESA IME</p>
           {kerkesaIme ? (
-            <p className={`request-status ${kerkesaIme.status === "pranuar" ? "is-accepted" : "is-pending"}`}>
-              {kerkesaIme.status === "pranuar" ? "U pranua · vendi u konfirmua" : "Në pritje · kërkesa u dërgua"}
+            <p className={`request-status ${kerkesaIme.status === "pranuar" ? "is-accepted" : kerkesaIme.status === "refuzuar" ? "is-rejected" : "is-pending"}`}>
+              {kerkesaIme.status === "pranuar" ? "U pranua · vendi u konfirmua" : kerkesaIme.status === "refuzuar" ? "U refuzua nga shoferi" : "Në pritje · kërkesa u dërgua"}
             </p>
           ) : (
             <>
