@@ -181,7 +181,11 @@ export async function krijoKerkesen(udhetimId: string) {
 export async function pranoKerkesen(udhetimId: string, kerkesaId: string) {
   const profili = await profiliIm();
   if (!profili) return { rezultat: "hyr" as const };
-  if (!/^\d+$/.test(kerkesaId)) return { rezultat: "mungon" as const };
+  // BIGINT IDs must be canonical positive decimal strings. This rejects
+  // malformed and out-of-range values before PostgreSQL casts them.
+  if (!/^[1-9]\d{0,18}$/.test(kerkesaId) || BigInt(kerkesaId) > BigInt("9223372036854775807")) {
+    return { rezultat: "format_i_pavlefshem" as const };
+  }
 
   const sql = getSql();
   const ekzistonUdhetimi = await sql`
@@ -192,13 +196,13 @@ export async function pranoKerkesen(udhetimId: string, kerkesaId: string) {
     return { rezultat: "ndaluar" as const };
   }
 
-  const [pronari, ndryshimet] = await sql.transaction([
-    sql`
+  const [pronari, ndryshimet] = await sql.transaction((tx) => [
+    tx`
       SELECT id FROM udhetimet
       WHERE id = ${udhetimId} AND shofer_id = ${profili.id}
       FOR UPDATE
     `,
-    sql`
+    tx`
       WITH pranuar AS (
         UPDATE udhetim_kerkesa
         SET status = 'pranuar', perditesuar_me = NOW()
@@ -225,7 +229,7 @@ export async function pranoKerkesen(udhetimId: string, kerkesaId: string) {
       WHERE u.id = pranuar.udhetim_id AND u.vende > 0
       RETURNING u.id
     `,
-  ]);
+  ], { isolationLevel: "ReadCommitted" });
   if (pronari.length === 0) return { rezultat: "ndaluar" as const };
 
   const kerkesat = await sql`

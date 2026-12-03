@@ -17,6 +17,9 @@ export async function POST(
     if (pranimi.rezultat === "ndaluar") {
       return Response.json({ error: "Vetëm shoferi pronar mund ta pranojë kërkesën." }, { status: 403 });
     }
+    if (pranimi.rezultat === "format_i_pavlefshem") {
+      return Response.json({ error: "ID-ja e kërkesës nuk ka format të vlefshëm." }, { status: 400 });
+    }
     if (pranimi.rezultat === "mungon") {
       return Response.json({ error: "Kërkesa nuk u gjet." }, { status: 404 });
     }
