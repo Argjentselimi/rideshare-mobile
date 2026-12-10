@@ -10,16 +10,13 @@ export const dynamic = "force-dynamic";
 export default async function Home() {
   // The public trip list should still render if the OAuth secret/provider
   // settings have not been added to the deployment yet.
-  let session = null;
-  try {
-    session = await getServerSession(authOptions);
-  } catch {
-    session = null;
-  }
+  const [sessionResult, tripResult] = await Promise.allSettled([
+    getServerSession(authOptions),
+    lexoUdhetimet(),
+  ]);
+  const session = sessionResult.status === "fulfilled" ? sessionResult.value : null;
   let udhetimet: Udhetim[];
-  try {
-    udhetimet = await lexoUdhetimet();
-  } catch {
+  if (tripResult.status === "rejected") {
     return (
       <main>
         <h1>RideShare</h1>
@@ -29,7 +26,7 @@ export default async function Home() {
         <a className="action" href="/">Provo perseri</a>
       </main>
     );
-  }
+  } else udhetimet = tripResult.value;
 
   return (
     <main>

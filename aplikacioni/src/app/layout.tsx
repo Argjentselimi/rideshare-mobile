@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import "./globals.css";
 import Pwa from "@/components/Pwa";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
-import { lexoNjoftimet } from "@/lib/kerkesat";
-import Njoftimet, { type Njoftim } from "@/components/Njoftimet";
-
-export const dynamic = "force-dynamic";
+import NjoftimetAktive from "@/components/NjoftimetAktive";
 
 export const metadata: Metadata = {
   title: "RideShare",
+  icons: {
+    icon: "/icons/icon-192.png",
+    apple: "/icons/icon-192.png",
+  },
   description: "Udhëtime të përbashkëta për AAB",
 };
 
@@ -18,19 +18,13 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  let aktiv = false;
-  let njoftimet: Njoftim[] = [];
-  try {
-    aktiv = Boolean((await getServerSession(authOptions))?.user?.id);
-    if (aktiv) njoftimet = await lexoNjoftimet();
-  } catch {
-    // Public pages stay available if auth or the notification migration is unavailable.
-  }
   return (
     <html lang="sq">
       <body>
         <Pwa />
-        <Njoftimet fillimisht={njoftimet} aktiv={aktiv} />
+        <Suspense fallback={null}>
+          <NjoftimetAktive />
+        </Suspense>
         {children}
       </body>
     </html>

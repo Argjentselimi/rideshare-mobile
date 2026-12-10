@@ -79,6 +79,9 @@ export default function Njoftimet({ fillimisht, aktiv }: Props) {
     if (!aktiv) return;
     let mbyllur = false;
     const poll = () => { if (!mbyllur) void rilexo(true); };
+    // Load notifications after the page has rendered instead of waiting for
+    // the database read during the root layout's server render.
+    void rilexo(false);
     const timer = window.setInterval(poll, 5000);
     window.addEventListener("online", poll);
     return () => {

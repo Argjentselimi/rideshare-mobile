@@ -285,6 +285,13 @@ h2 {
   padding: 10px 12px;
 }
 
+/* Keep the request area from collapsing while the first live read is pending. */
+.request-empty,
+.passenger-request {
+  min-height: 112px;
+  box-sizing: border-box;
+}
+
 .request-label {
   margin: 0 0 2px;
   font-size: 0.67rem;
