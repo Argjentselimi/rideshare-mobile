@@ -4,11 +4,11 @@
 
 Java 13 mat një faqe të aplikacionit që është zhvilluar gjatë javëve të mëparshme. Rrjedha kryesore përfshin listën dhe detajet e udhëtimit (Java 2–4), hyrjen dhe lejet (Java 5), punën offline (Java 6), kontrollin e MVP-së (Java 7), vendtakimin me lejen e vendndodhjes (Java 8), preferimet (Java 9), kërkesat dhe sinkronizimin (Java 10), njoftimet (Java 11) dhe pranimin atomik të kërkesës pa ulur vendet dy herë (Java 12).
 
-Për këtë matje u zgjodh faqja e detajeve `/udhetimi/[id]`, sepse aty bashkohen gjendja e udhëtimit, kërkesa/rezervimi dhe përditësimet. Ndryshimi i Java 13 është rezervimi i hapësirës për zonën e kërkesës, në mënyrë që gjendja fillestare dhe leximi i parë live të mos e lëvizin pjesën tjetër të faqes.
+Matjet u bënë në faqen kryesore dhe te `/panel`. Faqja e detajeve `/udhetimi/[id]` mbetet rrjedha ku bashkohen gjendja e udhëtimit, kërkesa/rezervimi dhe përditësimet.
 
 ## Ndryshimi në kod
 
-Në `aplikacioni/src/app/globals.css`, `.request-empty` dhe `.passenger-request` kanë `min-height: 112px` dhe `box-sizing: border-box`. Ky është ndryshimi i vetëm i Java 13. Ai synon CLS në zonën e kërkesës; nuk është optimizim i provuar i kohës së ekzekutimit.
+Në `aplikacioni/src/app/globals.css`, `.request-empty` dhe `.passenger-request` kanë `min-height: 112px` dhe `box-sizing: border-box`; kjo synon CLS në zonën e kërkesës. Pas matjes së re, `aplikacioni/src/components/Dil.tsx` u ndryshua që `next-auth/react` të ngarkohet vetëm kur përdoruesi klikon “Dil”. Kjo synon të ulë JavaScript-in që ngarkohet gjatë hapjes së faqes. Përmirësimi duhet matur në Vercel; ende nuk ka rezultat pas këtij ndryshimi.
 
 Commit-i para ndryshimit: `dad3673e71c89016dd2d0066e54cf8781cdf845c`
 Commit-i pas ndryshimit: `fc85276` — `Complete Java 13 layout shift work`.
@@ -22,11 +22,12 @@ Matje shtesë nga pamja e Lighthouse që u dërgua në bisedë: faqja e publikua
 | Faqja / varianti | Data e raportit | Lighthouse Performance | CLS | Total Blocking Time | Vërejtje |
 |---|---|---:|---:|---:|---|
 | `/` — matje e ruajtur | 2026-12-10 | 75/100 | 0 | 1,344.5 ms | Raporti paralajmëron ngarkim shumë të ngadaltë dhe CPU më të ngadaltë se profili i pritshëm; mund të jetë i paplotë |
+| `/` — pamja e dërguar | 2026-12-16, 8:31 GMT-11 | 87/100 | 0 | 520 ms | FCP 1.0 s, LCP 1.0 s, Speed Index 1.5 s; Moto G Power, Slow 4G, raporti mund të jetë i paplotë |
 | `/panel` — pamja e dërguar | Nuk shfaqet | 89/100 | 0 | 410 ms | FCP 1.1 s, LCP 1.1 s, Speed Index 2.8 s; Lighthouse paralajmëron se faqja u ngarkua shumë ngadalë dhe rezultatet mund të jenë të paplota |
 
 Rezultati 89/100 në `/panel` është afër 100, por mbetet hapësirë për përmirësim. Pamja tregon si pika për hetim `Network dependency tree`, `Render-blocking requests` dhe `Legacy JavaScript` (rreth 12 KiB kursimi i vlerësuar). Duhet zgjeruar këto panele në Lighthouse për të parë URL-të dhe kërkesat konkrete para se të vendoset ndryshimi.
 
-Matja e ruajtur e mëparshme për faqen kryesore është 75/100. Ajo nuk është e së njëjtës faqe ose domosdoshmërisht të njëjtit konfigurim si raporti 89/100 i `/panel`, ndaj nuk është krahasim para/pas.
+Matja e ruajtur e mëparshme për faqen kryesore është 75/100. Matjet 75, 87 dhe 89 nuk janë krahasim para/pas: konfigurimet dhe faqet ndryshojnë. Të dhënat 87/100 dhe 89/100 janë matjet fillestare para ndryshimit të `Dil.tsx`.
 
 CLS 0 në këtë raport të faqes kryesore nuk verifikon nëse ndryshimi i Java 13 përmirësoi faqen e detajeve. Raporti ekzistues nuk ruan tri matjet, medianat, apo rezultatet para ndryshimit. Mos i plotëso ato me vlera të supozuara.
 
@@ -60,8 +61,8 @@ Java 12 implementon transaksionin, kontrollin e pronarit dhe mbrojtjen nga prani
 
 ## Gjendja dhe kufizimet
 
-- Ndryshimi CSS është i pranishëm në kod dhe commit-i `fc85276` e përshkruan si punë CLS.
-- Matjet e krahasueshme para/pas dhe prova e rezervimit nuk janë dokumentuar ende.
+- Ndryshimi CSS është në commit-in `fc85276`; ndarja dinamike e daljes u bë pas matjeve Lighthouse të dërguara.
+- Matja pas ndryshimit dhe prova e rezervimit nuk janë kryer ende.
 - Për të synuar performancë afër 100, duhet matur i njëjti URL në të njëjtat kushte, pastaj të trajtohet shkaku real i metrikës së dobët. Raporti i vetëm i disponueshëm sugjeron TBT si fushë hetimi; nuk mjafton për të zgjedhur një ndryshim tjetër pa auditimin përkatës.
 
 ## Ndihma nga AI
