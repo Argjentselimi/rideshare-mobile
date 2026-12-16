@@ -1,43 +1,69 @@
-# RideShare — Java 13
+# RideShare — Java 13: Performanca dhe auditimi mobile
 
-## Përgatitja
+## Qëllimi dhe lidhja me javët 1–12
 
-- Faqja e zgjedhur: `/udhetimi/[id]` (përdor ID të një udhëtimi fiktiv).
-- Problemi i vëzhguar në kod: kutia e kërkesës zëvendëson gjendjen “Po lexohet…” pas leximit të parë nga serveri dhe mund ta zhvendosë përmbajtjen poshtë saj.
-- Metrika: Cumulative Layout Shift (CLS), profil Lighthouse Mobile.
-- Ndryshimi i vetëm: u rezervua lartësia minimale prej 112 px për kutinë bosh dhe kërkesën e udhëtarit në `aplikacioni/src/app/globals.css`.
-- Commit-i fillestar: `dad3673e71c89016dd2d0066e54cf8781cdf845c`.
-- Commit-i pas ndryshimit: plotësoje pas commit-it.
-- Kushtet: shfletuesi Chrome, Navigation · Mobile · Performance; përdor të njëjtën llogari prove, rrjet dhe gjendje cache-i në të gjashtë auditimet. Shëno këtu rrjetin/cache-in real.
+Java 13 mat një faqe të aplikacionit që është zhvilluar gjatë javëve të mëparshme. Rrjedha kryesore përfshin listën dhe detajet e udhëtimit (Java 2–4), hyrjen dhe lejet (Java 5), punën offline (Java 6), kontrollin e MVP-së (Java 7), vendtakimin me lejen e vendndodhjes (Java 8), preferimet (Java 9), kërkesat dhe sinkronizimin (Java 10), njoftimet (Java 11) dhe pranimin atomik të kërkesës pa ulur vendet dy herë (Java 12).
 
-Matjet Lighthouse dhe prova e rezervimit nuk u kryen në këtë mjedis. Vlerat më poshtë janë lënë bosh që të plotësohen nga rezultatet reale.
+Për këtë matje u zgjodh faqja e detajeve `/udhetimi/[id]`, sepse aty bashkohen gjendja e udhëtimit, kërkesa/rezervimi dhe përditësimet. Ndryshimi i Java 13 është rezervimi i hapësirës për zonën e kërkesës, në mënyrë që gjendja fillestare dhe leximi i parë live të mos e lëvizin pjesën tjetër të faqes.
 
-## Matjet
+## Ndryshimi në kod
 
-| Varianti | Matja 1 CLS | Matja 2 CLS | Matja 3 CLS | Mediana |
+Në `aplikacioni/src/app/globals.css`, `.request-empty` dhe `.passenger-request` kanë `min-height: 112px` dhe `box-sizing: border-box`. Ky është ndryshimi i vetëm i Java 13. Ai synon CLS në zonën e kërkesës; nuk është optimizim i provuar i kohës së ekzekutimit.
+
+Commit-i para ndryshimit: `dad3673e71c89016dd2d0066e54cf8781cdf845c`
+Commit-i pas ndryshimit: `fc85276` — `Complete Java 13 layout shift work`.
+
+## Matja Lighthouse e disponueshme
+
+> Kjo është një matje e vetme e ruajtur në `aplikacioni/lighthouse-current.json`, jo grupi prej tri matjesh para dhe tri pas. Ajo është bërë në faqen kryesore, jo në `/udhetimi/[id]`; prandaj nuk krahasohet drejtpërdrejt me ndryshimin CLS të kësaj jave.
+
+Matje shtesë nga pamja e Lighthouse që u dërgua në bisedë: faqja e publikuar `/panel` në `https://rideshare-mobile-phi.vercel.app/panel`. Data e raportit nuk lexohet në pamje.
+
+| Faqja / varianti | Data e raportit | Lighthouse Performance | CLS | Total Blocking Time | Vërejtje |
+|---|---|---:|---:|---:|---|
+| `/` — matje e ruajtur | 2026-12-10 | 75/100 | 0 | 1,344.5 ms | Raporti paralajmëron ngarkim shumë të ngadaltë dhe CPU më të ngadaltë se profili i pritshëm; mund të jetë i paplotë |
+| `/panel` — pamja e dërguar | Nuk shfaqet | 89/100 | 0 | 410 ms | FCP 1.1 s, LCP 1.1 s, Speed Index 2.8 s; Lighthouse paralajmëron se faqja u ngarkua shumë ngadalë dhe rezultatet mund të jenë të paplota |
+
+Rezultati 89/100 në `/panel` është afër 100, por mbetet hapësirë për përmirësim. Pamja tregon si pika për hetim `Network dependency tree`, `Render-blocking requests` dhe `Legacy JavaScript` (rreth 12 KiB kursimi i vlerësuar). Duhet zgjeruar këto panele në Lighthouse për të parë URL-të dhe kërkesat konkrete para se të vendoset ndryshimi.
+
+Matja e ruajtur e mëparshme për faqen kryesore është 75/100. Ajo nuk është e së njëjtës faqe ose domosdoshmërisht të njëjtit konfigurim si raporti 89/100 i `/panel`, ndaj nuk është krahasim para/pas.
+
+CLS 0 në këtë raport të faqes kryesore nuk verifikon nëse ndryshimi i Java 13 përmirësoi faqen e detajeve. Raporti ekzistues nuk ruan tri matjet, medianat, apo rezultatet para ndryshimit. Mos i plotëso ato me vlera të supozuara.
+
+## Protokolli për matjet e krahasueshme
+
+Për të përfunduar provën sipas ushtrimit të Javës 13:
+
+1. Në Chrome përdor Navigation · Mobile · Performance, të njëjtën faqe `/udhetimi/<ID prove>`, të njëjtin udhëtim fiktiv, llogari, rrjet dhe kushte cache-i. Përdor të njëjtin version mënyre nisjeje para dhe pas.
+2. Në variantin para ndryshimit, ruaj tri raporte dhe shëno CLS për secilin. Nëse të tria dalin zero, zgjidh një problem tjetër të dukshëm si LCP ose bllokimi i gjatë dhe mblidh tri matje fillestare për atë metrikë, siç kërkon udhëzimi i Java 13.
+3. Ruaj tri matje pas ndryshimit me po të njëjtat kushte. Llogarit medianën e secilit grup dhe krahasoji.
+4. Ruaj raportet ose pamjet e të dy varianteve si dëshmi. Shëno URL-në, datën, commit-et dhe cilësimet reale.
+
+| Varianti | Matja 1 | Matja 2 | Matja 3 | Mediana |
 |---|---:|---:|---:|---:|
-| Para | — | — | — | — |
-| Pas | — | — | — | — |
+| Para — CLS në faqen e detajeve | Për t’u matur | Për t’u matur | Për t’u matur | Për t’u llogaritur |
+| Pas — CLS në faqen e detajeve | Për t’u matur | Për t’u matur | Për t’u matur | Për t’u llogaritur |
 
-Mediana para: —. Mediana pas: —. Ndryshimi: plotësoje pasi t’i rendisësh tri vlerat e secilit variant.
+## Regresioni i rezervimit
 
-## Ndryshimi
-
-Kutia bosh dhe kutia e kërkesës tani kanë lartësi minimale 112 px, që të mos tkurret hapësira kur gjendja e parë vjen nga serveri. Ndryshimi është në `aplikacioni/src/app/globals.css`.
-
-## Prova e rezervimit pas ndryshimit
+Veçoritë e javëve 10–12 e bëjnë këtë kontroll pjesë të domosdoshme të optimizimit. Përdor udhëtim prove me një vend dhe llogari të ndara udhëtari/shoferi. Rezultatet aktuale nuk janë regjistruar; plotësoji pas provës reale.
 
 | Kontrolli | Rezultati real |
 |---|---|
-| Kërkesë për udhëtim fiktiv me një vend | Nuk u provua — plotëso pas provës |
-| Pranim nga llogaria e shoferit pronar; pas rifreskimit kërkesa pranohet dhe vendet janë zero | Nuk u provua — plotëso pas provës |
-| Përsëritje e pranimit; vendet mbeten zero | Nuk u provua — plotëso pas provës |
-| Llogari tjetër nuk e sheh kërkesën private | Nuk u provua — plotëso pas provës |
+| Udhëtari dërgon kërkesë për udhëtimin fiktiv | Për t’u provuar |
+| Shoferi pronar e pranon; pas rifreskimit kërkesa është e pranuar dhe vendet janë 0 | Për t’u provuar |
+| Përsëritja e pranimit nuk i ul vendet sërish | Për t’u provuar |
+| Llogari tjetër nuk e sheh kërkesën private | Për t’u provuar |
+| Njoftimi pas pranimit është i saktë | Për t’u provuar |
 
-## Provat Lighthouse
+Java 12 implementon transaksionin, kontrollin e pronarit dhe mbrojtjen nga pranimi i dyfishtë; kjo nuk zëvendëson provën e rrjedhës në sesione reale.
 
-Për çdo variant ruaj tri raporte ose pamje Lighthouse. Përdor të njëjtën faqe, profil Mobile, llogari, rrjet dhe cilësime cache-i. Në secilin raport shëno CLS. Pas ndryshimit, përsërit të njëjtat hapa dhe plotëso tabelën me rezultatet e vërteta.
+## Gjendja dhe kufizimet
+
+- Ndryshimi CSS është i pranishëm në kod dhe commit-i `fc85276` e përshkruan si punë CLS.
+- Matjet e krahasueshme para/pas dhe prova e rezervimit nuk janë dokumentuar ende.
+- Për të synuar performancë afër 100, duhet matur i njëjti URL në të njëjtat kushte, pastaj të trajtohet shkaku real i metrikës së dobët. Raporti i vetëm i disponueshëm sugjeron TBT si fushë hetimi; nuk mjafton për të zgjedhur një ndryshim tjetër pa auditimin përkatës.
 
 ## Ndihma nga AI
 
-AI ndihmoi në identifikimin e zonës që shfaq gjendjen fillestare të kërkesës dhe në ndryshimin e CSS-it. Duhet të mund ta shpjegoj pse lartësia minimale mund ta zvogëlojë zhvendosjen e faqes kur përmbajtja e kërkesës ngarkohet.
+AI ndihmoi në lidhjen e auditimit me rrjedhën e RideShare nga javët 1–12, në leximin e raportit Lighthouse të ruajtur dhe në dokumentimin e kufijve të matjeve. Nuk u regjistruan rezultate Lighthouse ose prova rezervimi që nuk janë kryer.
