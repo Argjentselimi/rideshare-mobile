@@ -25,12 +25,15 @@ Komanda `npm.cmd run build`: përfundoi me sukses. Next.js përpiloi aplikacioni
 
 ## Prova 2 — CI dhe versioni
 
-Workflow-i është shtuar, por ekzekutimi në GitHub Actions duhet lexuar pas push-it. Kontrollo që `npm ci`, `npm test` dhe `npm run build` të kalojnë për commit-in e dorëzuar. SHA lokale pas commit-it: `eb8d6f3`.
+GitHub Actions përfundoi me sukses për commit-in `5fed3fa` në 39 sekonda. Run-i ekzekutoi workflow-in `Kontrolli i projektit`; testet dhe build-i kaluan.
+
+Commit-i i kodit që u testua lokalisht: `eb8d6f3`. Commit-i i repository-t që kaloi CI-në: `5fed3fa`.
 
 ## Prova 3 — Demonstrimi publik
 
 - Demo: https://rideshare-mobile-phi.vercel.app/
 - Commit-i i testuar lokalisht: `eb8d6f3`.
+- GitHub raportoi deployment të përfunduar me sukses për commit-in `5fed3fa` te projekti Vercel `rideshare-mobile` ([deployment](https://vercel.com/argjentselimi/rideshare-mobile/EA1G8yAnNGYXK9ux9GQfvsXEUSV7)).
 - Pajisja, shfletuesi dhe koha e provës së pranimit në Vercel: nuk u regjistruan.
 - Dy sesione reale (udhëtar dhe shofer) me rilexim pas rifreskimit nuk u provuan. Testet e kësaj jave mbulojnë funksionin e vendimit me të dhëna fiktive, jo lidhjen me databazën e prodhimit.
 
