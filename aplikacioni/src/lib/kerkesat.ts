@@ -2,6 +2,7 @@ import "server-only";
 import { getSql } from "./db";
 import { profiliIm } from "./lejet";
 import type { GjendjaUdhetimit } from "./gjendja-udhetimit";
+import { vleresoPranimin } from "./vlereso-pranimin.mjs";
 
 export async function lexoGjendjenUdhetimit(
   udhetimId: string,
@@ -188,13 +189,28 @@ export async function pranoKerkesen(udhetimId: string, kerkesaId: string) {
   }
 
   const sql = getSql();
-  const ekzistonUdhetimi = await sql`
-    SELECT id, shofer_id FROM udhetimet WHERE id = ${udhetimId}
+  const gjendjaFillestare = await sql`
+    SELECT u.id, u.shofer_id, u.vende, k.status AS kerkesa_status
+    FROM udhetimet u
+    LEFT JOIN udhetim_kerkesa k
+      ON k.udhetim_id = u.id AND k.id = ${kerkesaId}::bigint
+    WHERE u.id = ${udhetimId}
   `;
-  if (!ekzistonUdhetimi[0]) return { rezultat: "mungon" as const };
-  if (ekzistonUdhetimi[0].shofer_id !== profili.id) {
-    return { rezultat: "ndaluar" as const };
-  }
+  const udhetimiFillestar = gjendjaFillestare[0];
+  const vendimi = vleresoPranimin({
+    udhetimiEkziston: Boolean(udhetimiFillestar),
+    shoferId: udhetimiFillestar?.shofer_id == null
+      ? null
+      : String(udhetimiFillestar.shofer_id),
+    shoferiAktualId: profili.id,
+    statusiKerkeses: (udhetimiFillestar?.kerkesa_status ?? null) as
+      | "ne_pritje"
+      | "pranuar"
+      | "refuzuar"
+      | null,
+    vende: Number(udhetimiFillestar?.vende ?? 0),
+  });
+  if (vendimi.rezultat !== "vazhdo") return vendimi;
 
   const [pronari, ndryshimet] = await sql.transaction((tx) => [
     tx`
@@ -224,7 +240,7 @@ export async function pranoKerkesen(udhetimId: string, kerkesaId: string) {
         RETURNING kerkesa_id
       )
       UPDATE udhetimet u
-      SET vende = u.vende - 1
+      SET vende = u.vende + ${vendimi.ndryshimiVendeve}
       FROM pranuar JOIN njoftimi ON njoftimi.kerkesa_id = pranuar.id
       WHERE u.id = pranuar.udhetim_id AND u.vende > 0
       RETURNING u.id

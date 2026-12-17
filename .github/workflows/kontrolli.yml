@@ -1,0 +1,23 @@
+name: Kontrolli i projektit
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  provo:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: aplikacioni
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: aplikacioni/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
